@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스페인 여행 방탈출게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b35, #f7931e, #ffd700);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #d32f2f, #f44336);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header::before {
+            content: "🇪🇸";
+            font-size: 60px;
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .header::after {
+            content: "🏛️";
+            font-size: 60px;
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .game-content {
+            padding: 40px;
+        }
+        
+        .story {
+            background: #fff3e0;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ff9800;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .question-container {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .question-container.correct {
+            border-color: #4caf50;
+            background: #e8f5e8;
+        }
+        
+        .question-container.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .option {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .option:hover {
+            border-color: #2196f3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .option.selected {
+            border-color: #2196f3;
+            background: #e3f2fd;
+        }
+        
+        .hint {
+            background: #fff9c4;
+            border: 1px solid #fbc02d;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-style: italic;
+            display: none;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .final-code {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 25px;
+            display: none;
+            animation: celebration 2s ease-in-out;
+        }
+        
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .city-badge {
+            display: inline-block;
+            background: #ff5722;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .score {
+            background: #e8f5e8;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🔐 스페인 여행 방탈출게임 🔐</h1>
+            <p>English Escape Room Adventure</p>
+        </div>
+        
+        <div class="game-content">
+            <div class="story">
+                <h3>🎯 미션 브리핑</h3>
+                <p>당신은 스페인 여행 중 신비로운 박물관에 갇혔습니다! 탈출하려면 스페인 여행에 관한 15개의 문제를 모두 풀어야 합니다. 마드리드, 세비야, 바르셀로나를 여행하며 수집한 지식을 활용해 탈출 코드를 찾아보세요!</p>
+            </div>
+            
+            <div class="progress">
+                <span id="progress-text">문제 1/15 - 문법 문제</span>
+                <div style="background: #ddd; height: 10px; border-radius: 5px; margin-top: 10px;">
+                    <div id="progress-bar" style="background: #4caf50; height: 100%; border-radius: 5px; width: 6.67%; transition: width 0.3s ease;"></div>
+                </div>
+            </div>
+            
+            <div class="score hidden" id="score">
+                점수: <span id="current-score">0</span>/15 ✨
+            </div>
+            
+            <div id="question-container" class="question-container">
+                <!-- 문제가 여기에 표시됩니다 -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="hint-btn" onclick="showHint()">💡 힌트 보기</button>
+                <button class="btn" id="submit-btn" onclick="submitAnswer()">답안 제출</button>
+                <button class="btn hidden" id="next-btn" onclick="nextQuestion()">다음 문제</button>
+            </div>
+            
+            <div id="final-code" class="final-code">
+                🎉 축하합니다! 탈출 성공! 🎉<br>
+                탈출 코드: <span style="font-size: 36px;">SPAIN2025</span><br>
+                완벽한 스페인 여행 전문가가 되셨습니다!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // 문법 문제 1-10
+            {
+                type: "grammar",
+                city: "Madrid",
+                question: "빈 칸에 들어갈 알맞은 말은?<br><strong>Spain _____ by lots of tourists.</strong>",
+                options: ["love", "is loved", "loves", "loving"],
+                correct: 1,
+                hint: "수동태 구조를 생각해보세요. '~에 의해 사랑받다'",
+                explanation: "수동태: be동사 + 과거분사"
+            },
+            {
+                type: "grammar", 
+                city: "Madrid",
+                question: "다음 중 어법상 틀린 것은?",
+                options: [
+                    "We went to a stadium to watch a soccer match.",
+                    "My sister and I were exciting because we could watch famous players.",
+                    "Madrid is famous for soccer.", 
+                    "The stadium was full of soccer fans."
+                ],
+                correct: 1,
+                hint: "감정을 나타내는 형용사 -ed vs -ing를 구분해보세요.",
+                explanation: "exciting → excited (사람의 감정은 -ed)"
+            },
+            {
+                type: "grammar",
+                city: "Seville", 
+                question: "빈 칸에 알맞은 말은?<br><strong>_____ we were walking around the city, we saw many historic buildings.</strong>",
+                options: ["During", "While", "Since", "Before"],
+                correct: 1,
+                hint: "계속 진행되고 있는 동작(were walking) 중에 일어난 일을 나타내는 접속사를 생각해보세요.",
+                explanation: "While + 진행형: 진행되는 동작 중에 일어나는 일"
+            },
+            {
+                type: "grammar",
+                city: "Seville",
+                question: "다음 문장을 수동태로 바꾸면?<br><strong>Antoni Gaudi designed both buildings.</strong>",
+                options: [
+                    "Both buildings designed by Antoni Gaudi.",
+                    "Both buildings were designed by Antoni Gaudi.", 
+                    "Antoni Gaudi was designed both buildings.",
+                    "Both buildings are designed by Antoni Gaudi."
+                ],
+                correct: 1,
+                hint: "과거의 일이므로 과거 수동태를 사용해야 합니다.",
+                explanation: "과거 수동태: were/was + 과거분사"
+            },
+            {
+                type: "grammar",
+                city: "Barcelona",
+                question: "빈 칸에 알맞은 말은?<br><strong>It was so delicious _____ we all enjoyed it.</strong>",
+                options: ["as", "that", "than", "to"],
+                correct: 1, 
+                hint: "so + 형용사 + that 구문을 생각해보세요.",
+                explanation: "so ~ that: 너무 ~해서 ~하다"
+            },
+            {
+                type: "grammar",
+                city: "Barcelona", 
+                question: "다음 중 어법상 맞는 문장은?",
+                options: [
+                    "Its stone columns stood like big trees.",
+                    "Its stone columns stood big trees.",
+                    "It's stone columns stood like big trees.",
+                    "Its stone columns stands like big trees."
+                ],
+                correct: 0,
+                hint: "소유격, 복수형, 과거시제, 그리고 비교를 나타내는 전치사를 정확히 확인해보세요.",
+                explanation: "Its(소유격) + 복수명사 + 과거동사 + like(~같은) 구조가 올바름"
+            },
+            {
+                type: "grammar",
+                city: "Madrid",
+                question: "빈 칸에 들어갈 알맞은 전치사는?<br><strong>Madrid is famous _____ soccer.</strong>",
+                options: ["of", "for", "with", "in"],
+                correct: 1,
+                hint: "be famous for: ~로 유명하다",
+                explanation: "be famous for: ~로 유명하다"
+            },
+            {
+                type: "grammar",
+                city: "Barcelona",
+                question: "다음 문장에서 틀린 부분은?<br><strong>The ceiling shone like the night sky with bright stars.</strong>",
+                options: ["shone", "like", "with", "틀린 곳 없음"],
+                correct: 3,
+                hint: "문장의 구조와 전치사 사용을 확인해보세요.",
+                explanation: "문법적으로 올바른 문장입니다."
+            },
+            {
+                type: "grammar", 
+                city: "Seville",
+                question: "빈 칸에 알맞은 말은?<br><strong>A woman in a red dress _____ the flamenco.</strong>",
+                options: ["was dancing", "were dancing", "dance", "dancing"],
+                correct: 0,
+                hint: "과거의 진행 상황을 나타내는 시제를 사용해야 합니다.",
+                explanation: "과거진행형: was/were + -ing"
+            },
+            {
+                type: "grammar",
+                city: "Barcelona", 
+                question: "다음 문장을 수동태로 바꾸면?<br><strong>Antoni Gaudi designed both buildings.</strong>",
+                options: [
+                    "Both buildings designed by Antoni Gaudi.",
+                    "Both buildings were designed by Antoni Gaudi.", 
+                    "Antoni Gaudi was designed both buildings.",
+                    "Both buildings are designed by Antoni Gaudi."
+                ],
+                correct: 1,
+                hint: "과거의 일이므로 과거 수동태를 사용해야 합니다.",
+                explanation: "과거 수동태: were/was + 과거분사"
+            },
+            
+            // 내용 문제 11-15
+            {
+                type: "content",
+                city: "Madrid",
+                question: "본문에 따르면, 가족이 마드리드에서 한 일은?",
+                options: [
+                    "축구 경기를 관람했다",
+                    "플라멘코 춤을 봤다", 
+                    "파에야를 먹었다",
+                    "박물관을 방문했다"
+                ],
+                correct: 0,
+                hint: "마드리드는 축구로 유명한 도시입니다.",
+                explanation: "스타디움에서 축구 경기를 관람했습니다."
+            },
+            {
+                type: "content",
+                city: "Seville", 
+                question: "세비야에서 본 플라멘코 댄서의 특징은?",
+                options: [
+                    "파란 드레스를 입었다",
+                    "빨간 드레스를 입었다",
+                    "검은 드레스를 입었다", 
+                    "흰 드레스를 입었다"
+                ],
+                correct: 1,
+                hint: "스페인 전통 춤의 대표적인 색깔을 생각해보세요.",
+                explanation: "빨간 드레스를 입고 춤을 췄습니다."
+            },
+            {
+                type: "content",
+                city: "Spain",
+                question: "파에야에 대한 설명으로 맞는 것은?",
+                options: [
+                    "한국의 볶음밥과 비슷한 맛이었다",
+                    "매우 매운 음식이었다",
+                    "디저트로 먹었다",
+                    "바르셀로나에서만 먹을 수 있다"
+                ],
+                correct: 0, 
+                hint: "본문에서 파에야를 한국의 어떤 음식과 비교했는지 기억해보세요.",
+                explanation: "한국의 볶음밥 맛과 비슷했다고 했습니다."
+            },
+            {
+                type: "content",
+                city: "Barcelona",
+                question: "사그라다 파밀리아 성당에 대한 설명으로 틀린 것은?",
+                options: [
+                    "1883년에 공사가 시작되었다",
+                    "현재도 공사가 진행 중이다",
+                    "가우디가 설계했다",
+                    "이미 완공되었다"
+                ],
+                correct: 3,
+                hint: "본문에서 현재도 공사가 진행 중이라고 했습니다.",
+                explanation: "현재도 공사가 계속되고 있습니다."
+            },
+            {
+                type: "content", 
+                city: "Barcelona",
+                question: "구엘 공원에서 본 가우디의 작품은?",
+                options: [
+                    "컬러풀한 도마뱀",
+                    "큰 나무 같은 기둥", 
+                    "밤하늘 같은 천장",
+                    "빨간 드레스"
+                ],
+                correct: 0,
+                hint: "구엘 공원에서 특별히 언급된 가우디의 창작물을 기억해보세요.",
+                explanation: "컬러풀한 도마뱀을 보았습니다."
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        
+        function displayQuestion() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById('question-container');
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            
+            // 진행상황 업데이트
+            const questionType = q.type === 'grammar' ? '문법 문제' : '내용 문제';
+            progressText.textContent = `문제 ${currentQuestion + 1}/15 - ${questionType}`;
+            progressBar.style.width = `${((currentQuestion + 1) / 15) * 100}%`;
+            
+            container.innerHTML = `
+                <div class="city-badge">${q.city}</div>
+                <div class="question">${q.question}</div>
+                <div class="options">
+                    ${q.options.map((option, index) => 
+                        `<div class="option" onclick="selectOption(${index})">${index + 1}. ${option}</div>`
+                    ).join('')}
+                </div>
+                <div class="hint" id="hint">${q.hint}</div>
+            `;
+            
+            // 버튼 초기화
+            document.getElementById('hint-btn').style.display = 'inline-block';
+            document.getElementById('submit-btn').style.display = 'inline-block';
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('submit-btn').disabled = true;
+            
+            selectedAnswer = null;
+        }
+        
+        function selectOption(index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[index].classList.add('selected');
+            selectedAnswer = index;
+            document.getElementById('submit-btn').disabled = false;
+        }
+        
+        function showHint() {
+            document.getElementById('hint').style.display = 'block';
+        }
+        
+        function submitAnswer() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById('question-container');
+            const options = document.querySelectorAll('.option');
+            
+            if (selectedAnswer === q.correct) {
+                score++;
+                container.classList.add('correct');
+                options[selectedAnswer].style.background = '#c8e6c9';
+                options[selectedAnswer].style.borderColor = '#4caf50';
+            } else {
+                container.classList.add('incorrect');
+                options[selectedAnswer].style.background = '#ffcdd2';
+                options[selectedAnswer].style.borderColor = '#f44336';
+                options[q.correct].style.background = '#c8e6c9';
+                options[q.correct].style.borderColor = '#4caf50';
+            }
+            
+            // 설명 추가
+            const explanationDiv = document.createElement('div');
+            explanationDiv.style.background = '#f0f7ff';
+            explanationDiv.style.padding = '15px';
+            explanationDiv.style.marginTop = '15px';
+            explanationDiv.style.borderRadius = '8px';
+            explanationDiv.style.border = '1px solid #2196f3';
+            explanationDiv.innerHTML = `<strong>📝 해설:</strong> ${q.explanation}`;
+            container.appendChild(explanationDiv);
+            
+            // 점수 표시
+            document.getElementById('current-score').textContent = score;
+            document.getElementById('score').classList.remove('hidden');
+            
+            document.getElementById('hint-btn').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+        
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                // 게임 완료
+                document.getElementById('question-container').style.display = 'none';
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('final-code').style.display = 'block';
+                
+                // 최종 점수에 따른 메시지
+                const finalCode = document.getElementById('final-code');
+                let message = "";
+                if (score === 15) {
+                    message = "🏆 완벽! 스페인 여행 마스터!";
+                } else if (score >= 12) {
+                    message = "🌟 훌륭해요! 스페인 전문가!";
+                } else if (score >= 10) {
+                    message = "👍 잘했어요! 좋은 여행자!";
+                } else {
+                    message = "💪 다시 도전해보세요!";
+                }
+                
+                finalCode.innerHTML = `
+                    🎉 축하합니다! 탈출 성공! 🎉<br>
+                    ${message}<br>
+                    최종 점수: ${score}/15<br>
+                    탈출 코드: <span style="font-size: 36px;">SPAIN2025</span>
+                `;
+            } else {
+                // 다음 문제로
+                document.getElementById('question-container').classList.remove('correct', 'incorrect');
+                displayQuestion();
+            }
+        }
+        
+        // 게임 시작
+        displayQuestion();
+    </script>
+</body>
+</html>
